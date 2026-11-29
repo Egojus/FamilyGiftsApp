@@ -394,7 +394,7 @@
         </select>
         <select id="typeFilter" onchange="renderGifts()">
           <option value="ALL">Усі типи</option>
-          <option value="НГ">🎄 НГ</option>
+          <option value="НР">🎄 НР</option>
           <option value="ДН">🎂 ДН</option>
           <option value="Проф свято">💼 Проф свято</option>
           <option value="Ювілей">🎉 Ювілей</option>
@@ -444,7 +444,7 @@
       <div class="form-group">
         <label>Тип подарунку (привід)</label>
         <select id="gType">
-          <option value="НГ">🎄 НГ</option>
+          <option value="НР">🎄 НР</option>
           <option value="ДН">🎂 ДН</option>
           <option value="Проф свято">💼 Проф свято</option>
           <option value="Ювілей">🎉 Ювілей</option>
@@ -498,7 +498,7 @@
 
 
     const GIFT_TYPE_ICONS = {
-      'НГ': '🎄',
+      'НР': '🎄',
       'ДН': '🎂',
       'Проф свято': '💼',
       'Ювілей': '🎉',
@@ -831,7 +831,7 @@
       document.getElementById('gEditId').value = '';
       document.getElementById('giftModalTitle').textContent = '🎁 Новий подарунок';
       document.getElementById('saveGiftBtn').textContent = 'Додати в список';
-      document.getElementById('gType').value = 'НГ';
+      document.getElementById('gType').value = 'НР';
       document.getElementById('gTitle').value = '';
       document.getElementById('gUrl').value = '';
       document.getElementById('gPrice').value = '';
@@ -851,7 +851,7 @@
       document.getElementById('gMember').value = item.memberName;
       const gTypeSel = document.getElementById('gType');
       gTypeSel.value = (item.giftType && Array.from(gTypeSel.options).some(o => o.value === item.giftType))
-        ? item.giftType : 'НГ';
+        ? item.giftType : 'НР';
       document.getElementById('gTitle').value = item.title || '';
       document.getElementById('gUrl').value = item.url || '';
       document.getElementById('gPrice').value = item.priceUah > 0 ? item.priceUah : '';
