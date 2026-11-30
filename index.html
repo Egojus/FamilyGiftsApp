@@ -182,10 +182,35 @@
       text-align: left; padding: 6px 12px; font-size: 11.5px;
       text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700;
     }
-    tbody tr { background: var(--surface-soft); transition: background 0.15s; }
-    tbody td { padding: 12px; vertical-align: middle; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    @keyframes claimGlow {
+      0% { background-color: rgba(46, 125, 91, 0.16); }
+      100% { background-color: rgba(46, 125, 91, 0.065); }
+    }
+    tbody tr {
+      background: var(--surface-soft);
+      transition: background-color 0.45s ease, border-color 0.45s ease;
+    }
+    tbody td {
+      padding: 12px; vertical-align: middle;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      transition: background-color 0.45s ease, border-color 0.45s ease;
+    }
     tbody td:first-child { border-left: 4px solid transparent; border-radius: 12px 0 0 12px; }
     tbody td:last-child { border-right: 1px solid var(--border); border-radius: 0 12px 12px 0; }
+
+    /* Soft almost-transparent green highlight when someone claims a gift (not yet bought) */
+    tr.status-claimed {
+      background: rgba(46, 125, 91, 0.065);
+    }
+    tr.status-claimed.just-claimed {
+      animation: claimGlow 0.7s ease-out;
+    }
+    tr.status-claimed td {
+      border-color: rgba(46, 125, 91, 0.22);
+    }
+    tr.status-claimed td:first-child {
+      border-left-color: rgba(46, 125, 91, 0.55);
+    }
 
     /* Bought & Cancelled Row States */
     tr.status-bought { background: var(--sage-bg); }
@@ -262,7 +287,7 @@
       min-height: 34px; cursor: pointer; max-width: 155px;
     }
     .buyer-select.assigned {
-      background: #EEF6FA; border: 1px solid #B7D3E3; color: #1E4E68; font-weight: 700;
+      background: rgba(46, 125, 91, 0.10); border: 1px solid rgba(46, 125, 91, 0.35); color: #1F5B42; font-weight: 700;
     }
     .g-card-buyer {
       display: flex; align-items: center; gap: 8px; margin-top: 9px;
@@ -279,6 +304,15 @@
       background: var(--surface-soft); border: 1px solid var(--border);
       border-left: 4px solid var(--border); border-radius: 14px;
       padding: 13px; margin-bottom: 10px;
+      transition: background-color 0.45s ease, border-color 0.45s ease;
+    }
+    .g-card.status-claimed {
+      background: rgba(46, 125, 91, 0.065);
+      border-color: rgba(46, 125, 91, 0.22);
+      border-left-color: rgba(46, 125, 91, 0.55);
+    }
+    .g-card.status-claimed.just-claimed {
+      animation: claimGlow 0.7s ease-out;
     }
     .g-card.status-bought { background: var(--sage-bg); border-color: var(--sage-border); border-left-color: var(--sage); }
     .g-card.status-bought .gift-title,
@@ -537,6 +571,7 @@
     let STATE = { members: [], gifts: [], currentYear: String(new Date().getFullYear()) };
     let SELECTED_MEMBER = 'ALL';
     let SELECTED_YEAR = null;
+    let LAST_CLAIMED_ID = null;
 
     function fmtUah(n) {
       return Math.round(n || 0).toLocaleString('uk-UA') + ' ₴';
@@ -778,7 +813,8 @@
 
       tbody.innerHTML = list.map(g => {
         const dotColor = colorMap[g.memberName] || '#4A7C9B';
-        const rowCls = g.status === 'bought' ? 'status-bought' : (g.status === 'cancelled' ? 'status-cancelled' : '');
+        const isClaimed = g.status === 'pending' && !!(g.buyer || '').trim();
+        const rowCls = g.status === 'bought' ? 'status-bought' : (g.status === 'cancelled' ? 'status-cancelled' : (isClaimed ? ('status-claimed' + (LAST_CLAIMED_ID === g.id ? ' just-claimed' : '')) : ''));
         const linkHtml = g.url
           ? `<a class="link-btn" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">🔗 Відкрити</a>`
           : '<span style="color:var(--muted);font-size:13px;">—</span>';
@@ -809,7 +845,8 @@
 
       mob.innerHTML = list.map(g => {
         const dotColor = colorMap[g.memberName] || '#4A7C9B';
-        const cardCls = g.status === 'bought' ? 'status-bought' : (g.status === 'cancelled' ? 'status-cancelled' : '');
+        const isClaimed = g.status === 'pending' && !!(g.buyer || '').trim();
+        const cardCls = g.status === 'bought' ? 'status-bought' : (g.status === 'cancelled' ? 'status-cancelled' : (isClaimed ? ('status-claimed' + (LAST_CLAIMED_ID === g.id ? ' just-claimed' : '')) : ''));
         const linkHtml = g.url
           ? `<div style="margin-top:8px;"><a class="link-btn" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">🔗 Перейти за посиланням</a></div>`
           : '';
@@ -866,7 +903,9 @@
       if (!item) return;
       const prevBuyer = item.buyer || '';
       item.buyer = buyerName;
+      LAST_CLAIMED_ID = buyerName ? id : null;
       renderGifts();
+      if (LAST_CLAIMED_ID) setTimeout(() => { LAST_CLAIMED_ID = null; }, 800);
 
       try {
         await callApi('setGiftBuyer', { id: id, buyer: buyerName });
